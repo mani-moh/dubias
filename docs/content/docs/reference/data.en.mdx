@@ -38,6 +38,7 @@ Raw collection evidence is published by batch in the [collection archive](https:
 - The fixed evaluation set lives in the repository's `holdout/` directory and must not be added to the reference bank, the model centroids, or the calibration. Its raw requests and responses are published to the archive repository like the collection evidence, not committed here.
 - Enrollment and retraining leave `fingerprint_palette.json` unchanged. New models get their palettes from the frozen projection, and an existing model's colors change only when its own reference answers change. Refitting requires `bun offline/palette.ts --refit` and changes the colors of every model.
 - The website build writes redacted data to `web/public/data/`. That directory is a build output and must not be maintained as a second official bank.
+- The website data bundle lists a content-addressed gzip detector in `bundle.json`, with its compressed byte count and SHA-256 for plugin clients to download and verify.
 
 ## Tokenizer bank
 

@@ -18,6 +18,7 @@
     "build:proxy": "bun build api/proxy.ts --outfile web/dist/_worker.js --target browser",
     "build:docs": "bun run --cwd docs build && bun docs/scripts/publish.ts",
     "build:cli": "bun cli/build.ts",
+    "build:opencode-plugin": "bun cli/build-opencode-plugin.ts",
     "build:sdk": "bun sdk/ts/build.ts",
     "build:data-package": "bun sdk/scripts/build-data-package.ts",
     "sdk:generate": "bun sdk/scripts/generate.ts",

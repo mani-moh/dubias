@@ -6,6 +6,11 @@
 /data/chunks/*
   Cache-Control: public, max-age=31536000, immutable
 
+/data/*
+  Access-Control-Allow-Origin: *
+  Access-Control-Allow-Methods: GET, HEAD, OPTIONS
+  Access-Control-Allow-Headers: *
+
 /docs/assets/*
   Cache-Control: public, max-age=31536000, immutable
 

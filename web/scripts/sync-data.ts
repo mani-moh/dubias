@@ -1,6 +1,6 @@
 import { mkdir, readFile, writeFile, stat, rm } from 'node:fs/promises'
 import { createHash } from 'node:crypto'
-import { constants, zstdCompressSync } from 'node:zlib'
+import { constants, gunzipSync, gzipSync, zstdCompressSync } from 'node:zlib'
 import { decodeDetector } from '@lmfpd/shared/detector-codec'
 import { parseNumbers, requestedNumbers } from '@lmfpd/shared/fingerprint-core.js'
 import { paletteCells, paletteCoordinates, type FingerprintPalette } from '@lmfpd/shared/palette'
@@ -85,12 +85,20 @@ await publish('shared_detector.bin', detectorBytes)
 await publish('tokenizer_bank.json', tokenizerBankText)
 await publish('fingerprint_palette.json', paletteText)
 await writeFile('web/public/data/manifest.json', JSON.stringify(manifest))
+const detectorGzip = gzipSync(detectorBytes)
+const detectorGzipSha256 = createHash('sha256').update(detectorGzip).digest('hex')
+const detectorGzipName = `shared_detector.bin.${detectorGzipSha256}.gz`
+if (!gunzipSync(detectorGzip).equals(detectorBytes)) throw new Error('Detector gzip round-trip failed.')
+await writeFile(`web/public/data/${detectorGzipName}`, detectorGzip)
 // The SDKs download only the detector. Scoring also needs the model names and counts, which are small enough to inline.
 const models = publicBank.models.map(({ id, display_name, family, family_name, response_count }: BankModel) =>
   ({ id, display_name, family, family_name, response_count }))
 await writeFile('web/public/data/bundle.json', JSON.stringify({
   schema: 'lmfpd-data-v1', detector_schema: detector.schema, built_at: bank.built_at, models,
-  files: { 'shared_detector.bin': { ...manifest['shared_detector.bin'], sha256: sha256['shared_detector.bin'] } },
+  files: {
+    'shared_detector.bin': { ...manifest['shared_detector.bin'], sha256: sha256['shared_detector.bin'] },
+    shared_detector_gzip: { url: `/data/${detectorGzipName}`, bytes: detectorGzip.length, sha256: detectorGzipSha256 },
+  },
 }))
 await mkdir('web/.generated', { recursive: true })
 await writeFile('web/.generated/unified_bank.json', JSON.stringify(publicBank, null, 2) + '\n')
